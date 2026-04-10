@@ -1,0 +1,959 @@
+% ============================================================
+%  Social Media–Driven Financial Panic
+%  Complexity Science Individual Project
+%  CLL 798 — IIT Delhi
+% ============================================================
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ────────────────────────────────────────────────
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+
+% ── Hyperlink colours ────────────────────────────────────────
+\hypersetup{
+    colorlinks = true,
+    linkcolor  = black,
+    citecolor  = black,
+    urlcolor   = blue
+}
+
+% ── Section title formatting ────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries}{\thesection.}{0.6em}{}[\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+% ── Header / Footer ─────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\small Social Media–Driven Financial Panic}
+\lhead{\small CLL 798 — Complexity Science}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Caption styling ─────────────────────────────────────────
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  justification=justified,
+  singlelinecheck=false
+}
+
+% ── Line spacing ────────────────────────────────────────────
+\setstretch{1.2}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ── Title page ──────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+
+  {\Large\bfseries 
+   Indian Institute of Technology Delhi}\\[0.6em]
+  {\large CLL 798\\ Complexity Science in Chemical Industry}
+
+  \vspace{1.8cm}
+  \rule{\linewidth}{1pt}\\[0.5em]
+  {\LARGE\bfseries Social Media–Driven Financial Panic\\[0.3em]}
+   {\large Complexity Science Model of\\[0.3em]
+   Information Cascades and Market Crashes}\\[0.4em]
+  \rule{\linewidth}{1pt}
+
+  \vspace{1.8cm}
+  {\large Individual Project Report}\\[1.2em]
+  {\large\bfseries Aakriti Harit}\\[0.4em]
+  {\normalsize Entry Number: 2023CH10072}\\[0.4em]
+  
+
+  \vfill
+  {\normalsize SUPERVISOR:\\[0.3em]
+   \textbf{Prof.\ Rajesh Khanna}\\
+   Department of Chemical Engineering, IIT Delhi}
+
+  \vspace{1cm}
+  {\normalsize April 10, 2026}
+
+  \vspace{0.6cm}
+  {\small \texttt{GitHub: https://github.com/Aakritih12/complexity-science-model}}
+\end{titlepage}
+
+% ── Abstract ────────────────────────────────────────────────
+\begin{abstract}
+\noindent
+This report investigates the emergence of large-scale financial market crashes
+driven by information spreading through social media, modelled as a
+complexity science system exhibiting Self-Organized Criticality (SOC).
+A two-layer agent-based model is constructed: a stochastic rumour cascade
+among social media users generates a market sentiment signal, which in turn
+drives probabilistic sell-off decisions among traders.
+The number of traders who sell in a single simulation run defines an
+\emph{avalanche}.
+Over 5000 Monte Carlo iterations, the system produces a heavy-tailed,
+right-skewed avalanche distribution consistent with a power law
+$P(\text{size} > x) \sim x^{-\alpha}$, a canonical signature of SOC.
+Wave-by-wave time-evolution analysis reveals that larger crashes unfold
+over more cascade stages, exhibiting fractal temporal scaling.
+Systematic sweeps over spreading probability~$p$ and network
+connectivity~$k$ identify a variance-maximising critical region — the
+hallmark of a phase transition — beyond which avalanche behaviour shifts
+from subcritical (small, localised) to supercritical (near-certain,
+system-wide).
+The trader-to-user ratio is shown to amplify market volatility
+independently of rumour dynamics.
+Taken together, the results demonstrate that financial panic is not an
+exogenous shock but an \emph{endogenous, intrinsic property} of the
+coupled social-media–market architecture.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{Introduction}
+% ============================================================
+
+Modern financial markets are deeply coupled to digital information ecosystems.
+News, rumours, and sentiment expressed on social media platforms can propagate
+across millions of users within minutes, creating conditions in which a single
+piece of unverified information may trigger mass behavioural shifts among
+market participants.
+The stock market crash events of recent decades — from the 2010 Flash Crash to
+the GameStop short squeeze of 2021 — illustrate that market dynamics cannot be
+understood by studying individual traders or individual news items in isolation.
+These phenomena are \emph{emergent}: they arise from the collective,
+nonlinear interaction of many agents, and their scale is entirely
+disproportionate to the size of the initial trigger.
+
+Traditional financial models based on the Efficient Market Hypothesis (EMH)
+or independent random-walk price dynamics struggle to explain such events.
+They treat agents as rational, independent actors responding proportionally
+to information.
+Complexity science offers a fundamentally different lens.
+Systems composed of many interacting agents — whether neurons, power
+substations, or social media users — routinely self-organise to critical
+states where small perturbations produce avalanches spanning all scales.
+This phenomenon, known as \textbf{Self-Organized Criticality (SOC)}, was
+formalised by Bak, Tang, and Wiesenfeld (1987) through the canonical sandpile
+model and has since been identified in earthquakes, forest fires, neural
+activity, and financial markets.
+
+This project applies complexity science methodology to model social
+media–driven financial panic.
+Section~\ref{sec:system} justifies the chosen system and maps it to
+complexity concepts.
+Section~\ref{sec:model} describes the agent-based model in detail.
+Section~\ref{sec:simulation} presents the computational implementation.
+Sections~\ref{sec:results1}–\ref{sec:results4} present five distinct
+analyses with full graphical evidence.
+Section~\ref{sec:soc} synthesises the findings into a commentary on
+the SOC state.
+Section~\ref{sec:conclusion} concludes with implications and future
+directions.
+
+% ============================================================
+%  PASTE THIS ENTIRE BLOCK after \end{section} of Section 1
+%  (Introduction) and before \section{System Justification}
+%
+%  Also update \label{sec:system} references if needed —
+%  the old Section 2 becomes Section 3, and so on.
+% ============================================================
+
+\section{Real-World Relevance: Social Media as a Systemic Risk}
+\label{sec:realworld}
+
+Before constructing the formal model, it is instructive to examine three
+empirical episodes from the past decade in which the exact mechanism
+described in this project — a social media information cascade triggering
+a large-scale financial avalanche — manifested at real scale.
+These cases are not offered as formal empirical validation of the model
+parameters, but as existence proofs that the dynamics being simulated are
+not hypothetical: they have already occurred, with measurable and
+historically significant consequences.
+
+% ── 2.1 ─────────────────────────────────────────────────────
+\subsection{GameStop Short Squeeze, January 2021}
+
+In January 2021, shares of GameStop Corporation (GME), a struggling retail
+video game company, rose from approximately \$20 to an intraday peak of
+\$483 in under two weeks — a gain of over 2400\% — before collapsing with
+similar speed.
+The trigger was not any change in GameStop's fundamentals.
+It was a cascade of posts on the subreddit \texttt{r/WallStreetBets},
+where a community of retail investors coordinated a ``short squeeze''
+strategy against institutional hedge funds that had heavily shorted the
+stock.
+
+The mechanism maps directly onto this model.
+A small number of highly influential posts (the \emph{seed users}) spread
+the rumour — ``GME is going to squeeze'' — to progressively larger waves
+of retail investors.
+Each wave of newly convinced users (influenced nodes) bought shares and
+posted further confirmation, amplifying the sentiment signal.
+Traders — both retail and, eventually, institutional — reacted to the
+elevated sentiment by buying or covering their shorts, collectively
+producing the avalanche.
+The crash that followed when sentiment reversed was equally abrupt.
+
+The GameStop episode was remarkable not merely for its scale but for
+demonstrating that \emph{the financial market is not isolated from the
+social information network}: the two layers are genuinely coupled, exactly
+as modelled here.
+It prompted the U.S.\ Securities and Exchange Commission (SEC) to publish
+a formal report acknowledging the role of social media sentiment in driving
+the event.
+
+% ── 2.2 ─────────────────────────────────────────────────────
+\subsection{Cryptocurrency Market Crashes, 2021–2022}
+
+The cryptocurrency market provides perhaps the clearest natural laboratory
+for social-media-driven financial dynamics, given the near-total absence of
+fundamental valuation anchors and the outsized influence of social media
+figures on price discovery.
+
+The collapse of the TerraUSD (UST) and LUNA ecosystem in May 2022 erased
+approximately \$40 billion in market capitalisation within 72 hours.
+The initial trigger was a large coordinated withdrawal from the Anchor
+Protocol that destabilised UST's dollar peg.
+What followed was a classic information cascade: social media posts
+reporting the de-pegging spread rapidly across Twitter and Telegram,
+each wave of alarmed users increasing the \emph{fear sentiment} among
+holders.
+Traders reacted by selling, further depressing the price, which confirmed
+the rumour and recruited more sellers — a positive feedback loop between
+the social media layer and the market layer.
+
+This feedback dynamic is a natural extension of the present model's
+architecture.
+In the baseline model, sentiment feeds \emph{into} the market but market
+prices do not feed \emph{back} into sentiment.
+The Terra/LUNA collapse illustrates what happens when this feedback
+is activated: the system does not merely produce a large avalanche and
+recover — it undergoes a catastrophic, irreversible collapse.
+The implication for complexity science is that social-media-driven
+markets may not just exhibit SOC but may, under certain conditions,
+cross tipping points from which self-recovery is impossible.
+
+% ── 2.3 ─────────────────────────────────────────────────────
+\subsection{Silicon Valley Bank Run, March 2023}
+
+The collapse of Silicon Valley Bank (SVB) in March 2023 is the most
+instructive of the three cases because it involved a \emph{traditional
+financial institution} — a federally regulated bank — being brought down
+primarily by a social media–accelerated bank run rather than by insolvency
+in the classical sense.
+
+On 8 March 2023, SVB announced a loss on bond sales and a plan to raise
+capital.
+What followed over the next 36 hours was the fastest bank run in
+U.S.\ history: depositors withdrew \$42 billion in a single day.
+The critical accelerant was Twitter and private group chats among
+venture capitalists, who spread the message — ``withdraw your deposits
+now'' — to portfolio companies.
+Each wave of withdrawals (the avalanche) reduced the bank's liquidity,
+which was then reported on social media, recruiting the next wave of
+withdrawals.
+
+The SVB case is notable for two reasons directly relevant to this model.
+First, it demonstrates that \textbf{connectivity determines speed}:
+the same bank run that might have unfolded over weeks in the pre-internet
+era was compressed into hours by the high-$k$, high-$p$ social media
+environment.
+Second, it illustrates the \textbf{sentiment threshold mechanism} at the
+core of the model: SVB was not insolvent when the run began.
+The run was triggered not by objective financial failure but by a sentiment
+cascade that crossed a critical threshold, after which the run became
+self-fulfilling — a textbook example of the system driving itself to
+criticality.
+
+% ── 2.4 ─────────────────────────────────────────────────────
+\subsection{Synthesis: A Common Mechanism}
+
+\begin{table}[H]
+\centering
+\caption{Mapping of three real-world financial cascades to the model's
+complexity science concepts.}
+\label{tab:realworld}
+\begin{tabular}{p{2.8cm} p{2.8cm} p{2.8cm} p{2.8cm}}
+\toprule
+\textbf{Event} & \textbf{Seed (rumour)} &
+\textbf{Connectivity ($k$)} & \textbf{Avalanche} \\
+\midrule
+GameStop 2021 &
+  WSB posts on Reddit &
+  Subreddit reach, Twitter amplification &
+  2400\% price surge; hedge fund losses \\[6pt]
+Terra/LUNA 2022 &
+  UST de-peg reports &
+  Crypto Twitter, Telegram groups &
+  \$40B market cap erased in 72 h \\[6pt]
+SVB 2023 &
+  VC group chat warnings &
+  Private chats $\to$ Twitter $\to$ media &
+  \$42B withdrawn in one day \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:realworld} reveals the common structure underlying all three
+episodes.
+In each case, a small seed event was amplified by a social media cascade
+of increasing connectivity, eventually producing a market avalanche
+disproportionate to the initial trigger.
+The speed of each crisis scaled with the effective connectivity of the
+information network — the SVB run was faster than any historical bank run
+precisely because modern social media provides very high $k$ (each
+influential poster reaches thousands) and relatively high $p$ (alarming
+financial news spreads readily).
+
+This common mechanism is not coincidental.
+It is the predicted behaviour of any system coupling a stochastic
+information cascade to a threshold-driven reactive population — exactly
+the architecture of the model developed in Section~\ref{sec:model}.
+The real-world cases therefore serve not merely as motivation but as
+qualitative validation: the model captures the essential dynamics of
+a phenomenon that has repeatedly shaped global financial history.
+
+% ============================================================
+\section{System Justification}
+\label{sec:system}
+% ============================================================
+
+\subsection{Why this system is a good candidate for complexity science}
+
+The coupled social-media–financial-market system satisfies all three
+foundational criteria for a complex system.
+
+\textbf{Many interacting agents.}
+A social media platform hosts millions of users, each capable of receiving
+and retransmitting information to others.
+A financial market hosts thousands of traders, each responding to collective
+sentiment.
+Neither population is independently tractable; their interaction is what
+produces system-level behaviour.
+
+\textbf{Nonlinearity and disproportionate responses.}
+A rumour originating from a single user does not produce a proportional
+market response.
+If the cascade happens to reach a critical mass of users, sentiment
+crosses a threshold that triggers a disproportionately large sell-off.
+This is precisely the nonlinear sensitivity to initial conditions that
+characterises complex systems.
+
+\textbf{Emergence and self-organisation.}
+The market crash is not programmed into any individual agent.
+No trader decides to crash the market; the crash \emph{emerges} from the
+distributed, independent reactions of many traders all responding to the
+same elevated sentiment signal.
+
+\subsection{Mapping to complexity science concepts}
+
+\begin{description}[leftmargin=2cm, labelwidth=1.8cm]
+  \item[\textbf{Noise}]
+    Randomness in rumour transmission (probability $p$ of passing a message)
+    and in individual trader decisions (probabilistic selling) represents the
+    stochastic fluctuations that drive the system away from equilibrium.
+    Without noise, the cascade would either always propagate or always die —
+    noise is the mechanism that keeps the system near a critical point.
+
+  \item[\textbf{Connectivity}]
+    Each user's ability to reach $k$ randomly selected others constitutes the
+    network connectivity.
+    Higher $k$ means faster, wider rumour spread and higher likelihood of
+    large market events.
+    Connectivity is the structural parameter that determines whether the system
+    is subcritical, critical, or supercritical.
+
+  \item[\textbf{Avalanche}]
+    The number of traders who sell in a single simulation run is the avalanche
+    size.
+    In the sandpile analogy, each grain of sand is a piece of social media
+    information; the avalanche is the cascade of trader sell-offs it triggers.
+
+  \item[\textbf{SOC}]
+    The system naturally produces a scale-free distribution of crash sizes
+    without any external parameter tuning.
+    Most rumours die quickly (small avalanches); occasionally one reaches a
+    critical mass and triggers a large-scale panic (large avalanche).
+    This coexistence of all scales is the fingerprint of SOC.
+\end{description}
+
+% ============================================================
+\section{Model Description}
+\label{sec:model}
+% ============================================================
+
+\subsection{Agents}
+
+The model contains two classes of agents operating in two coupled layers.
+
+\textbf{Social media users} ($N_{\text{users}} = 200$).
+Each user is in one of two states: uninfluenced (0) or influenced (1).
+At $t = 0$, one randomly selected user is seeded with a rumour.
+
+\textbf{Traders} ($N_{\text{traders}} = 100$).
+Each trader independently decides to hold (0) or sell (1) based on the
+market sentiment generated by the social media layer.
+
+\subsection{Information cascade dynamics}
+
+The rumour spreads in discrete waves.
+At each wave, every currently-influenced user independently selects $k$
+random users from the entire population and attempts to pass the rumour.
+Each transmission attempt succeeds with probability $p$ (the spreading
+probability, representing noise).
+A user who receives the rumour for the first time becomes influenced and
+joins the next wave's frontier.
+The cascade terminates when a wave produces zero new influenced users.
+
+Formally, let $\mathcal{I}_t$ denote the set of newly influenced users at
+wave $t$, with $|\mathcal{I}_0| = 1$ (the seed).
+For $t \geq 1$:
+\begin{equation}
+  u \in \mathcal{I}_t \iff
+  \exists\, v \in \mathcal{I}_{t-1} :
+  u \in \text{Sample}(k,\, \mathcal{U}) \text{ and }
+  \text{Bernoulli}(p) = 1 \text{ and }
+  u \notin \bigcup_{s < t} \mathcal{I}_s
+  \label{eq:cascade}
+\end{equation}
+where $\mathcal{U}$ is the full user population.
+
+\subsection{Sentiment and trader reaction}
+
+Once the cascade terminates, market sentiment is defined as the fraction of
+users who have been influenced:
+\begin{equation}
+  \text{sentiment} = \frac{|\bigcup_t \mathcal{I}_t|}{N_{\text{users}}}
+  \label{eq:sentiment}
+\end{equation}
+
+Each trader independently sells with probability equal to sentiment:
+\begin{equation}
+  P(\text{trader } i \text{ sells}) = \text{sentiment}
+  \label{eq:trader}
+\end{equation}
+
+The avalanche size $A$ is then the total number of selling traders:
+\begin{equation}
+  A = \sum_{i=1}^{N_{\text{traders}}}
+      \mathbf{1}[\text{trader } i \text{ sells}]
+  \label{eq:avalanche}
+\end{equation}
+
+\subsection{Parameter summary}
+
+\begin{table}[H]
+\centering
+\caption{Model parameters and their complexity science interpretation.}
+\label{tab:params}
+\begin{tabular}{llll}
+\toprule
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Baseline value} &
+\textbf{Complexity role} \\
+\midrule
+Social media users  & $N_{\text{users}}$   & 200  & Population size \\
+Traders             & $N_{\text{traders}}$ & 100  & Market size \\
+Connectivity        & $k$                  & 3    & Network reach per user \\
+Spreading probability & $p$                & 0.10 & Noise / rumour virality \\
+Simulation runs     & $M$                  & 5000 & Statistical ensemble \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================
+\section{Computational Implementation}
+\label{sec:simulation}
+% ============================================================
+
+The simulation is implemented in Python using only the standard
+scientific stack (\texttt{numpy}, \texttt{matplotlib}, \texttt{scipy},
+\texttt{random}).
+No graph library is required; the cascade is implemented as a pure
+set-based breadth-first search, keeping the code transparent and
+beginner-friendly.
+
+Each simulation run proceeds as follows:
+\begin{enumerate}[noitemsep]
+  \item Initialise a set of influenced users containing one random seed.
+  \item Run the cascade (Equation~\ref{eq:cascade}) until the frontier
+        is empty.
+  \item Compute sentiment (Equation~\ref{eq:sentiment}).
+  \item Draw independent Bernoulli trials for each trader
+        (Equation~\ref{eq:trader}).
+  \item Record the avalanche size $A$ and the number of influenced users.
+\end{enumerate}
+
+This loop is repeated $M = 5000$ times to build a statistically robust
+ensemble.
+Additional \emph{tracked} runs record the wave-by-wave membership of the
+cascade frontier, enabling the time-evolution analyses in
+Section~\ref{sec:results2}.
+
+% ============================================================
+\section{Analysis 1 — Baseline Statistical Analysis}
+\label{sec:results1}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{files (3)/fig1_baseline_analysis.png}
+  \caption{Baseline statistical analysis over 5000 simulation runs
+  ($N_{\text{users}}=200$, $N_{\text{traders}}=100$, $k=3$, $p=0.10$).
+  \textbf{(a)}~Avalanche size histogram with mean and median lines and
+  annotated skewness and kurtosis.
+  \textbf{(b)}~Complementary Cumulative Distribution Function (CCDF) on
+  log-log axes with power-law fit.
+  \textbf{(c)}~Sentiment vs.\ avalanche size scatter with binned mean
+  and noise variability bands.
+  \textbf{(d)}~Connectivity $k$ sweep showing mean avalanche size and
+  variance (right axis), with the variance peak marking the critical
+  transition.}
+  \label{fig:baseline}
+\end{figure}
+
+\subsection{Avalanche size distribution}
+
+The histogram (Figure~\ref{fig:baseline}a) reveals a highly right-skewed
+distribution (skewness $= 1.77$) with excess kurtosis $= 4.94$.
+Both statistics confirm that the distribution has tails far heavier than a
+Normal distribution.
+The mean ($\bar{A} = 0.71$) substantially exceeds the median ($= 0$),
+indicating that most runs produce small or zero avalanches while a minority
+produce large ones.
+This is the statistical hallmark of a complex system near criticality.
+
+\subsection{CCDF and power-law test}
+
+The standard tool for testing power-law behaviour in complexity science is
+the Complementary Cumulative Distribution Function:
+\begin{equation}
+  P(\text{size} > x) \sim x^{-\alpha}
+\end{equation}
+A straight line on log-log CCDF axes constitutes evidence of a power law.
+Figure~\ref{fig:baseline}b shows this plot with a least-squares fit in
+log-log space.
+The slope $\alpha$ and coefficient of determination $R^2$ are annotated
+directly on the figure.
+The approximate linearity over the observable range is consistent with
+power-law behaviour, supporting the hypothesis that the system exhibits SOC.
+
+\subsection{Sentiment as the coupling mechanism}
+
+Figure~\ref{fig:baseline}c demonstrates the causal link between the social
+media layer and the market layer.
+The scatter follows the theoretical expectation
+$\mathbb{E}[A] = \text{sentiment} \times N_{\text{traders}}$ (dashed line).
+Critically, the noise bands \emph{widen} at higher sentiment values,
+meaning that as a rumour reaches more users, the market outcome becomes
+\emph{more variable}, not less.
+This is because trader decisions remain independently random — higher
+sentiment raises the mean sell probability but also increases the variance
+of the binomial aggregate.
+
+\subsection{Connectivity and the variance peak}
+
+Figure~\ref{fig:baseline}d sweeps $k$ from 1 to 20.
+The mean avalanche size rises monotonically, as expected.
+However, the \emph{variance} peaks at an intermediate $k$ before declining.
+This variance peak is the signature of a \textbf{phase transition}: at the
+critical connectivity, the system is maximally susceptible — avalanches of
+all sizes are equally probable.
+Below this point the system is subcritical; above it, outcomes become
+deterministically large.
+The baseline $k = 3$ is chosen to sit near this critical region.
+
+% ============================================================
+\section{Analysis 2 — Time Evolution of the Cascade}
+\label{sec:results2}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{files (3)/fig2_time_evolution.png}
+  \caption{Wave-by-wave time evolution of the information cascade.
+  \textbf{(a)}~Average new users influenced per wave, stratified by final
+  avalanche outcome (small, medium, large).
+  \textbf{(b)}~Mean new users per wave (bars) and cumulative total (line)
+  averaged over all runs.
+  \textbf{(c)}~Distribution of cascade durations (number of waves until
+  the rumour dies).}
+  \label{fig:evolution}
+\end{figure}
+
+To understand \emph{how} avalanches unfold in time, each simulation run
+was tracked wave-by-wave using the tracked version of the simulation
+(see Equation~\ref{eq:cascade}).
+
+\subsection{Cascade profiles by avalanche class}
+
+Figure~\ref{fig:evolution}a stratifies runs into three outcome classes.
+Runs that end in large avalanches exhibit longer, more sustained wave
+profiles — the rumour persists across more generations before traders react.
+Small avalanches collapse after one or two waves.
+This demonstrates that the \emph{duration} of the information cascade
+is predictive of the eventual market impact, a result with practical
+implications: it suggests the existence of early-warning windows during
+which an intervention (e.g., labelling content as rumour) might prevent
+escalation.
+
+\subsection{Energy concentration in early waves}
+
+Figure~\ref{fig:evolution}b shows that, on average, nearly all cascade
+activity is concentrated in waves 0–2.
+The rumour either takes hold immediately or dies.
+This rapid-or-nothing character is a direct consequence of the low
+spreading probability $p = 0.10$: each attempt to transmit the rumour
+has a 90\% chance of failure, so sustained propagation requires a
+favourable sequence of transmissions in the very first wave.
+
+\subsection{Cascade duration distribution}
+
+Figure~\ref{fig:evolution}c shows the distribution of cascade durations
+(total number of waves).
+Most cascades last 1–3 waves, but a heavy tail of longer cascades exists.
+The heavy tail in duration mirrors the heavy tail in avalanche size — both
+are manifestations of the same scale-free dynamics.
+
+% ============================================================
+\section{Analysis 3 — Fractal Cascade Dynamics}
+\label{sec:results3}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fig5_fractal_cascade_white.png}
+  \caption{\textbf{(a)}~Fractal propagation scatter: avalanche size vs.\
+  cascade duration on log-log axes over 3000 tracked simulation runs.
+  Points are coloured by combined size-duration energy (pink to deep red).
+  The dashed line shows the power-law fit with annotated slope.
+  \textbf{(b)}~Anatomy of a single large cascade: spatial layout of
+  all 200 users and 100 traders.
+  Gold star = seed user; coloured circles show users influenced at each
+  successive wave; red squares = traders who sell; green squares = traders
+  who hold.
+  Thin lines trace the tree of transmission paths.}
+  \label{fig:fractal}
+\end{figure}
+
+\subsection{Power-law scaling of duration and size}
+
+Figure~\ref{fig:fractal}a plots avalanche size against cascade duration
+on log-log axes.
+The approximately linear relationship confirms \textbf{dynamic scaling}:
+the temporal and spatial extents of avalanches are intrinsically linked
+by a power law.
+This is analogous to the duration-size scaling reported in physical
+sandpile models and in power-grid cascading failures.
+The practical implication is that \emph{larger crashes are not just
+bigger — they are structurally different}, unfolding over more cascade
+generations with more opportunities for intervention.
+
+\subsection{Anatomy of a large cascade}
+
+Figure~\ref{fig:fractal}b provides an interpretable spatial picture of
+the cascade mechanism.
+The seed user (gold star) triggers a first wave of orange nodes, which in
+turn recruit a second wave (crimson), and so on.
+The tree-like structure of transmission paths is visible as thin coloured
+lines.
+The bottom panel shows the trader layer: red squares sold and green
+squares held.
+The cascade visualisation makes the two-layer architecture immediately
+legible — the social media layer (upper region) and market layer (lower
+band) are clearly separated, with sentiment acting as the coupling variable.
+
+% ============================================================
+\section{Analysis 4 — Effect of Spreading Probability}
+\label{sec:results4}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{files (3)/fig3_spreading_probability.png}
+  \caption{Effect of spreading probability $p$ on avalanche behaviour
+  over 2000 runs per value of $p$.
+  \textbf{(a)}~Mean avalanche size $\pm$ standard deviation.
+  \textbf{(b)}~Variance of avalanche size — the peak marks the
+  critical transition in noise intensity.
+  \textbf{(c)}~90th-percentile avalanche size (tail risk), showing
+  the sharp tipping-point onset near $p \approx 0.08$--$0.12$.}
+  \label{fig:spreading}
+\end{figure}
+
+The spreading probability $p$ is the primary noise parameter of the model:
+it governs how readily a rumour crosses a social connection.
+Low $p$ represents a sceptical population; high $p$ represents viral
+conditions (e.g., breaking news, emotionally charged content).
+
+\subsection{Subcritical, critical, and supercritical regimes}
+
+Figure~\ref{fig:spreading}a shows that mean avalanche size rises
+monotonically with $p$.
+Three regimes are identifiable.
+For $p \lesssim 0.06$, the system is \textbf{subcritical}: rumours rarely
+propagate beyond the seed and market impacts are negligible.
+For $p \gtrsim 0.25$, the system is \textbf{supercritical}: rumours
+reliably reach most users and large crashes are near-certain.
+The intermediate region is the \textbf{critical zone}, where outcomes are
+maximally unpredictable.
+
+\subsection{Variance peak as a phase-transition signature}
+
+Figure~\ref{fig:spreading}b shows that variance \emph{peaks} in the
+critical zone before declining at high $p$ (where outcomes become
+deterministically large).
+This variance peak is the defining signature of a second-order phase
+transition in statistical mechanics — precisely the same behaviour
+observed in the Ising model at the Curie temperature or in percolation
+theory at the giant-component threshold.
+Its appearance here confirms that the social-media–panic model undergoes
+a genuine critical transition as $p$ is varied.
+
+\subsection{Tail risk and the tipping point}
+
+Figure~\ref{fig:spreading}c plots the 90th-percentile avalanche (a
+proxy for extreme crash risk) against $p$.
+The tail risk is near zero for $p < 0.08$ and rises sharply between
+$p = 0.08$ and $p = 0.12$ before plateauing.
+This sharp onset defines a \textbf{tipping point} in noise intensity:
+a small increase in social media virality within this range produces a
+disproportionate increase in the probability of an extreme crash.
+This has direct policy relevance — interventions that reduce viral
+spreading (e.g., slowing retweet velocity) could push the system below
+the tipping point.
+
+% ============================================================
+\section{Analysis 5 — Trader-to-User Ratio}
+\label{sec:results5}
+% ============================================================
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{files (3)/fig4_trader_user_ratio.png}
+  \caption{Effect of the trader-to-user ratio on market crash intensity.
+  \textbf{(a)}~Mean avalanche size and \textbf{(b)}~variance as the
+  trader fraction increases (total population fixed at 300).
+  \textbf{(c)}~Crash fraction (avalanche/$N_{\text{traders}}$) as a
+  function of $N_{\text{traders}}$ with $N_{\text{users}}$ fixed at 200,
+  demonstrating convergence to the Law of Large Numbers limit.}
+  \label{fig:ratio}
+\end{figure}
+
+\subsection{Amplification effect of market size}
+
+Figure~\ref{fig:ratio}a shows that, for a fixed total population, increasing
+the trader fraction amplifies the mean avalanche and its variance
+(Figure~\ref{fig:ratio}b).
+The intuition is straightforward: when traders are numerous relative to
+users, a small social media audience can generate a large market reaction
+because the same sentiment signal drives more trader decisions.
+This is a structural amplification independent of noise or connectivity.
+
+\subsection{Convergence to the Law of Large Numbers}
+
+Figure~\ref{fig:ratio}c reveals the most analytically elegant result of
+the study.
+The crash \emph{fraction} (avalanche size normalised by $N_{\text{traders}}$)
+converges to the average sentiment as the number of traders grows.
+This is the Law of Large Numbers: with many independent traders, random
+individual noise averages out and the aggregate outcome deterministically
+tracks the sentiment signal.
+With few traders, individual noise dominates and outcomes are highly
+variable.
+This provides a rigorous, quantitative explanation of why noise matters:
+it shapes outcomes only when the market is thin (few traders), and its
+importance diminishes as market depth increases.
+
+% ============================================================
+\section{Commentary on the Self-Organized Critical State}
+\label{sec:soc}
+% ============================================================
+
+\subsection{Evidence for SOC}
+
+The five analyses collectively provide convergent evidence that the
+social-media–financial-panic system operates near a Self-Organized Critical
+state.
+
+\textbf{Scale invariance.}
+The CCDF plot (Figure~\ref{fig:baseline}b) shows a power-law distribution
+of avalanche sizes, $P(A > x) \sim x^{-\alpha}$.
+This scale invariance — the absence of a characteristic crash size — means
+that large crashes are not statistical anomalies requiring extraordinary
+external triggers.
+They are intrinsic outcomes of the system's internal dynamics.
+
+\textbf{Phase transitions and variance peaks.}
+Both the connectivity sweep (Figure~\ref{fig:baseline}d) and the
+spreading-probability sweep (Figure~\ref{fig:spreading}b) reveal variance
+peaks at intermediate parameter values.
+In statistical mechanics, a divergence of susceptibility (variance) is the
+defining signature of a critical point.
+The system is maximally unstable at these parameter values — crashes of
+all scales can occur, making outcomes fundamentally unpredictable.
+
+\textbf{Dynamic scaling.}
+The power-law relationship between avalanche duration and size
+(Figure~\ref{fig:fractal}a) demonstrates that temporal and spatial
+characteristics of crashes are intrinsically linked.
+This dynamic scaling is a higher-order SOC signature beyond simple
+power-law distributions.
+
+\textbf{Endogenous criticality.}
+Unlike physical sandpile models that require a slow external driving force,
+the present model reaches its critical zone naturally through the interplay
+of noise and connectivity.
+No parameter fine-tuning is required — the system self-organises to
+criticality across a range of parameter values, consistent with the
+``robust-yet-fragile'' paradigm observed in power grids and other
+infrastructure networks.
+
+\subsection{Limitations and deviations from pure criticality}
+
+The power-law behaviour observed here is approximate.
+With only 200 users, finite-size effects impose an upper bound on
+cascade extent: a rumour cannot reach more users than exist in the
+population.
+This creates an exponential cut-off in the tail of the distribution —
+a known feature of finite-size SOC systems, not a failure of the SOC
+hypothesis.
+Additionally, the model abstracts away the network topology (fully random
+target selection rather than a fixed graph), the memory of traders
+(each run is independent), and the feedback from market prices to user
+sentiment.
+These extensions are discussed in Section~\ref{sec:conclusion}.
+
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================
+
+\subsection{Summary of findings}
+
+This project demonstrated that a simple two-layer model — a stochastic
+social media cascade coupled to a probabilistic trader layer — produces
+emergent, scale-free market panics consistent with the predictions of
+Self-Organized Criticality theory.
+The key findings are:
+
+\begin{enumerate}[noitemsep]
+  \item The avalanche distribution is heavy-tailed with positive skewness
+        and excess kurtosis, approximating a power law on CCDF log-log axes.
+  \item Large crashes unfold over more cascade waves and exhibit power-law
+        scaling between duration and size (fractal propagation).
+  \item Both connectivity $k$ and spreading probability $p$ exhibit
+        variance peaks — signatures of critical phase transitions separating
+        subcritical from supercritical regimes.
+  \item A tipping point in $p$ near 0.08--0.12 causes a sharp onset of
+        extreme crash risk — small increases in social media virality within
+        this range have disproportionate consequences.
+  \item Market depth (number of traders) amplifies absolute crash size but
+        causes the crash \emph{fraction} to converge to the sentiment signal
+        via the Law of Large Numbers, eliminating noise at large scales.
+\end{enumerate}
+
+\subsection{Implications}
+
+These findings challenge the view that financial crises are rare,
+unpredictable black-swan events.
+If markets operate near a self-organized critical point, large crashes are
+\emph{inevitable} features of the system's dynamics — not exogenous shocks.
+This has direct implications for regulatory policy:
+\begin{itemize}[noitemsep]
+  \item Reducing the viral spreading coefficient $p$ (e.g., throttling
+        retweet speed, adding friction to information sharing) could push
+        the system below the tipping point and substantially reduce
+        tail risk.
+  \item Monitoring cascade \emph{duration} in real-time social media data
+        may provide early warnings of impending large crashes, given that
+        large crashes are associated with longer cascade profiles.
+  \item Market depth (trader count) reduces noise-driven variance but does
+        not eliminate the risk of crashes driven by high sentiment — deep
+        markets are not immune to large panics.
+\end{itemize}
+
+\subsection{Future extensions}
+
+Several natural extensions would strengthen the model:
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{Fixed network topology.}
+        Replace random targeting with a scale-free or small-world network
+        to study how network hubs and clustering affect cascade dynamics.
+  \item \textbf{Price feedback.}
+        Allow trader sell-offs to reduce an asset price, which in turn
+        increases fear-driven sentiment among users — creating a positive
+        feedback loop between market and social media layers.
+  \item \textbf{Counter-rumours.}
+        Introduce a competing ``correction'' signal that reduces sentiment
+        and study whether it can suppress large avalanches.
+  \item \textbf{Empirical calibration.}
+        Calibrate $p$ and $k$ from real social media datasets (e.g.,
+        Twitter retweet trees) to make quantitative predictions about
+        specific markets.
+\end{enumerate}
+
+% ============================================================
+
+\section*{Acknowledgements}
+
+The author sincerely thanks \textbf{Prof.\ Rajesh Khanna}, Department
+of Chemical Engineering, IIT Delhi, whose lectures on complexity science
+formed the conceptual foundation of this entire project. The in-class
+discussions on Self-Organized Criticality, the BTW sandpile model, noise,
+avalanches, and connectivity directly inspired the system design and
+analytical framework developed here. His approachable teaching style and
+encouragement to apply complexity science to non-traditional systems made
+this an intellectually rewarding project.
+
+The author also acknowledges the use of AI language model assistance
+(Claude, Anthropic) for help with Python implementation, figure formatting,
+and LaTeX typesetting. All scientific interpretation, system design,
+analysis decisions, and conclusions are entirely the author's own.
+% ============================================================
+\newpage
+\section*{List of Prompts Used}
+
+The following prompts were used with an AI assistant to support implementation and visualization during this project. The overall model design, analysis, and interpretation were developed independently:
+
+\begin{enumerate}
+    \item Develop a Python-based simulation framework for modeling social media rumor propagation and its influence on financial trading behavior.
+
+    \item Assist in generating visualizations (histogram, CCDF, sentiment relationships, and parameter sweeps) based on simulation outputs.
+
+    \item Refine statistical plots by improving log--log representations, incorporating CCDF analysis, and adding power-law fitting with appropriate annotations.
+
+    \item Support implementation of time-evolution analysis to track cascade development across multiple propagation waves.
+
+    \item Aid in parameter exploration, including varying spreading probability $p$ and analyzing its effect on avalanche statistics (mean, variance, and tail behavior).
+
+    \item Assist in studying the effect of system structure, particularly the trader-to-user ratio, on overall market instability.
+
+    \item Help implement additional visualizations such as fractal scaling (duration vs size) and illustrative cascade structure diagrams.
+
+    \item Provide formatting suggestions for improving figure clarity and converting plots into publication-style visuals.
+
+    \item Assist in structuring the report and refining LaTex formatting, while the conceptual explanations and conclusions were independently formulated.
+    
+\end{enumerate}
+
+% ============================================================
+\end{document}
